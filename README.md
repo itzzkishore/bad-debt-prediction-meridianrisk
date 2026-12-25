@@ -3,7 +3,7 @@
 <h1>MeridianRisk — Bad Debt Prediction &amp; Credit Risk Assessment</h1>
 
 <p>
-  <strong>An end-to-end machine learning credit risk assessment system combining five algorithms, an equal-weight Soft Voting Ensemble, a Soft Slate Light FastAPI web interface, Docker, and Railway.</strong>
+  <strong>An industry-derived Bad Debt Prediction and Credit Risk Assessment implementation developed through ProITbridge training using modified project datasets—covering data preparation, model benchmarking, Soft Voting Ensemble development, MLflow tracking, FastAPI/Jinja2 web serving, Docker, and Railway deployment.</strong>
 </p>
 
 <p>
@@ -75,7 +75,11 @@
 
 ## Project Overview
 
-**MeridianRisk** is a portfolio-grade, end-to-end **Bad Debt Prediction** and **Credit Risk Assessment** system built to mirror real-world credit analytics workflows—from raw multi-source data cleaning and imbalanced model benchmarking to containerized deployment on Railway.
+**MeridianRisk** is an industry-derived **Bad Debt Prediction** and **Credit Risk Assessment** implementation developed through **ProITbridge training** using **modified project datasets**. The implementation follows an industry-oriented credit-risk workflow, covering data preparation, model benchmarking, ensemble development, experiment tracking, and application deployment.
+
+- **Industry-Oriented Workflow:** Structured around real-world consumer credit risk modeling, imbalanced evaluation, and underwriting review practices.
+- **Training Adaptation:** Built and trained on modified training datasets provided during ProITbridge coursework (raw source files and original client details are excluded).
+- **Individual Technical Work:** End-to-end pipeline implementation, 15-model benchmarking, MLflow experiment tracking, Soft Voting Ensemble packaging, Soft Slate Light FastAPI/Jinja2 UI engineering, Dockerization, and Railway deployment.
 
 <table>
   <tr>
@@ -100,7 +104,7 @@
   </tr>
 </table>
 
-> **Important Scope Notice:** MeridianRisk is a **demonstration and portfolio project**, not a production banking platform. It estimates model-based risk probabilities to **support human credit review**—it does **not** automatically approve or reject loans, and the displayed probabilities are **not** guaranteed to be statistically calibrated or treated as confidence scores.
+> **Provenance &amp; Scope Notice:** This repository represents an individual learner implementation and adaptation—it is **not** the original client deliverable and does **not** imply official endorsement by the original client or ProITbridge. It estimates model-based risk probabilities to **support human credit review**, does **not** automatically approve or reject loans, and outputs raw model probabilities that are **not** formally calibrated or guaranteed confidence scores.
 
 ---
 
@@ -250,7 +254,7 @@ flowchart LR
 
 Results below come directly from [`reports/soft_voting_comparison.csv`](reports/soft_voting_comparison.csv), evaluated on the **18,365-row 20% holdout set** at classification threshold **`0.50`**:
 
-> **Methodological Note:** The same 20% holdout set was reused across the 15-model comparisons and final ensemble selection. Consequently, the metrics reported below should be interpreted as **comparative holdout results** rather than an unbiased final generalization estimate. Using a separate validation split (or cross-validation) for model selection followed by an untouched final test set would provide a stricter independent performance estimate.
+> **Methodological Note:** The same 80:20 stratified split was reused across the 15-model comparisons, and the 20% holdout results were involved in candidate and ensemble selection. Consequently, the metrics reported below should be interpreted as **comparative holdout results** rather than an untouched final-test estimate. A more rigorous future evaluation would use a separate validation split (or cross-validation) for model selection, followed by an independent final test set used only once.
 
 | Model | Accuracy | Precision | Recall | F1-score | ROC-AUC | PR-AUC | Balanced Accuracy |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
