@@ -1,0 +1,52 @@
+<section class="section-block" aria-labelledby="summary-heading">
+    <div class="section-head">
+        <div>
+            <h2 id="summary-heading" class="section-title">Customer Profile Summary</h2>
+            <p class="section-subtitle">
+                Displaying self-descriptive fields only. Coded or undocumented bureau fields are hidden until defined by a formal column dictionary.
+            </p>
+        </div>
+        <span class="section-meta-pill">Selected Profile Fields</span>
+    </div>
+
+    <div class="summary-grid">
+        {% for group in summary_sections %}
+        <article class="card summary-card">
+            <div class="summary-card-header">
+                <span class="summary-icon" aria-hidden="true">
+                    {% if group.icon == "score" %}
+                    <svg class="icon icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M12 20V10"/>
+                        <path d="M18 20V4"/>
+                        <path d="M6 20v-4"/>
+                    </svg>
+                    {% elif group.icon == "delinquency" %}
+                    <svg class="icon icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10"/>
+                        <path d="M12 8v4"/>
+                        <path d="M12 16h.01"/>
+                    </svg>
+                    {% else %}
+                    <svg class="icon icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                        <rect width="20" height="14" x="2" y="7" rx="2" ry="2"/>
+                        <path d="M16 21V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16"/>
+                    </svg>
+                    {% endif %}
+                </span>
+                <h3 class="summary-card-title">{{ group.title }}</h3>
+            </div>
+
+            <dl class="summary-list">
+                {% for item in group.fields %}
+                <div class="summary-row">
+                    <dt>{{ item.label }}</dt>
+                    <dd class="{% if item.is_missing %}value-muted{% endif %}{% if item.numeric %} tabular{% endif %}{% if item.tone == 'alert' %} value-alert{% endif %}">
+                        {{ item.value }}
+                    </dd>
+                </div>
+                {% endfor %}
+            </dl>
+        </article>
+        {% endfor %}
+    </div>
+</section>

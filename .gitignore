@@ -1,0 +1,46 @@
+# Python cache
+__pycache__/
+*.py[cod]
+*.pyo
+
+# Virtual environments
+.venv/
+venv/
+env/
+
+# Environment variables and secrets
+.env
+.env.*
+!.env.example
+
+# Raw source datasets (excluded from public repository)
+Data.xlsm
+Additional_Info.xlsx
+*.xlsx
+*.xls
+*.xlsm
+
+# Customer-level lookup data (kept private on deployment host only)
+**/customers.csv.gz
+
+# Local MLflow tracking
+mlruns/
+mlflow.db
+
+# Unorganized root/legacy artifact folders (canonical copies live in notebooks/ and reports/)
+/Bad Debt ML.ipynb
+/mlflow_artifacts/
+/task4_soft_voting_artifacts/
+/task4_all_15_model_comparison.csv
+
+# Jupyter temporary files
+.ipynb_checkpoints/
+
+# IDE and operating system files
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+
+# Logs
+*.log

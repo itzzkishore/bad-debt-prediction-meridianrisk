@@ -1,0 +1,224 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="container">
+    <!-- Search Section -->
+    <section class="search-section card" aria-labelledby="search-heading">
+        <div class="search-header">
+            <div>
+                <h1 id="search-heading" class="page-title">Customer Credit Risk Assessment</h1>
+                <p class="page-subtitle">
+                    Enter a customer reference ID to retrieve the credit profile and evaluate estimated default risk against the configured policy threshold.
+                </p>
+            </div>
+            {% if result or error %}
+            <a href="/" class="btn-secondary btn-sm" id="reset-btn">
+                <svg class="icon icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/>
+                    <path d="M3 3v5h5"/>
+                </svg>
+                <span>New Search</span>
+            </a>
+            {% endif %}
+        </div>
+
+        <form action="/predict" method="post" id="risk-search-form" class="search-form" novalidate>
+            <label for="customer-id-input" class="form-label">Customer Reference ID</label>
+            <div class="search-controls">
+                <div class="input-wrapper">
+                    <svg class="input-icon icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <circle cx="11" cy="11" r="8"/>
+                        <path d="m21 21-4.3-4.3"/>
+                    </svg>
+                    <input
+                        type="text"
+                        id="customer-id-input"
+                        name="customer_id"
+                        class="search-input"
+                        value="{{ customer_id }}"
+                        placeholder="Enter numeric Customer ID"
+                        inputmode="numeric"
+                        autocomplete="off"
+                        spellcheck="false"
+                        aria-describedby="search-help search-inline-error"
+                        required
+                    >
+                    <button
+                        type="button"
+                        id="clear-input-btn"
+                        class="input-clear-btn"
+                        aria-label="Clear Customer ID"
+                        title="Clear input"
+                        {% if not customer_id %}hidden{% endif %}
+                    >
+                        <svg class="icon icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                            <path d="M18 6 6 18"/>
+                            <path d="m6 6 12 12"/>
+                        </svg>
+                    </button>
+                </div>
+
+                <button type="submit" id="submit-btn" class="btn-primary">
+                    <span class="btn-content">
+                        <svg class="icon icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                            <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10"/>
+                            <path d="m9 12 2 2 4-4"/>
+                        </svg>
+                        <span>Assess Risk</span>
+                    </span>
+                    <span class="btn-loading" hidden>
+                        <span class="spinner" aria-hidden="true"></span>
+                        <span>Assessing...</span>
+                    </span>
+                </button>
+            </div>
+
+            <div class="search-meta-row">
+                <p id="search-help" class="form-help">
+                    Evaluated using the deployed {{ model_summary.model_type if model_summary else "Soft Voting Ensemble" }} ({{ model_summary.base_model_count if model_summary else 3 }} models, threshold {{ "%.2f"|format(model_summary.threshold) if model_summary else "0.50" }}).
+                </p>
+                <p id="search-inline-error" class="form-error-inline" role="alert" hidden></p>
+            </div>
+        </form>
+    </section>
+
+    <!-- Loading State (activated smoothly on form submission via JS) -->
+    <section id="loading-panel" class="card loading-panel" role="status" aria-live="polite" aria-busy="true" hidden>
+        <div class="loading-header">
+            <span class="spinner spinner-teal" aria-hidden="true"></span>
+            <div>
+                <h2 class="loading-title">Assessing Customer Credit Risk</h2>
+                <p class="loading-subtitle">Retrieving customer profile and computing ensemble risk probability. Please wait...</p>
+            </div>
+        </div>
+        <div class="loading-progress" aria-hidden="true">
+            <div class="loading-progress-bar"></div>
+        </div>
+        <div class="skeleton-grid" aria-hidden="true">
+            <div class="skeleton skeleton-card"></div>
+            <div class="skeleton skeleton-card"></div>
+            <div class="skeleton skeleton-card"></div>
+            <div class="skeleton skeleton-card"></div>
+        </div>
+        <div class="skeleton skeleton-bar" aria-hidden="true"></div>
+    </section>
+
+    <!-- Results Area -->
+    <div id="results-region">
+        {% if error %}
+        <section class="alert-panel card {{ 'alert-not-found' if error_type == 'not_found' else ('alert-invalid' if error_type == 'invalid_input' else 'alert-system') }}" role="alert">
+            <div class="alert-icon-wrap" aria-hidden="true">
+                {% if error_type == 'not_found' %}
+                <svg class="icon icon-md" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                    <circle cx="11" cy="11" r="8"/>
+                    <path d="m21 21-4.3-4.3"/>
+                    <path d="M8 11h6"/>
+                </svg>
+                {% elif error_type == 'invalid_input' %}
+                <svg class="icon icon-md" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3Z"/>
+                    <path d="M12 9v4"/>
+                    <path d="M12 17h.01"/>
+                </svg>
+                {% else %}
+                <svg class="icon icon-md" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                    <circle cx="12" cy="12" r="10"/>
+                    <path d="m15 9-6 6"/>
+                    <path d="m9 9 6 6"/>
+                </svg>
+                {% endif %}
+            </div>
+            <div class="alert-body">
+                <h2 class="alert-title">
+                    {% if error_type == 'not_found' %}
+                        Customer Record Not Found
+                    {% elif error_type == 'invalid_input' %}
+                        Invalid Customer ID
+                    {% else %}
+                        Assessment Could Not Be Completed
+                    {% endif %}
+                </h2>
+                <p class="alert-message">{{ error }}</p>
+                {% if error_detail %}
+                <p class="alert-detail">{{ error_detail }}</p>
+                {% elif error_type == 'not_found' and customer_id %}
+                <p class="alert-detail">
+                    Searched reference: <span class="mono">{{ customer_id }}</span>. Verify the reference number and try again.
+                </p>
+                {% elif error_type == 'system_error' %}
+                <p class="alert-detail">
+                    No risk estimate was generated. Try again shortly or contact technical support if the issue persists.
+                </p>
+                {% endif %}
+            </div>
+        </section>
+        {% endif %}
+
+        {% if result %}
+            {% include "partials/assessment.html" %}
+            {% include "partials/summary.html" %}
+            {% include "partials/assessment_details.html" %}
+        {% elif not error %}
+        <!-- Empty Initial Dashboard State -->
+        <section class="empty-state card" aria-label="Dashboard overview">
+            <div class="empty-state-top">
+                <div class="empty-icon-wrap" aria-hidden="true">
+                    <svg class="icon icon-lg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/>
+                        <polyline points="14 2 14 8 20 8"/>
+                        <path d="m9 15 2 2 4-4"/>
+                    </svg>
+                </div>
+                <h2 class="empty-title">Ready for Customer Assessment</h2>
+                <p class="empty-subtitle">
+                    No customer record is currently selected. Submit a valid Customer ID above to view the risk assessment summary, policy threshold comparison, and key credit indicators.
+                </p>
+            </div>
+
+            <div class="workflow-grid" aria-label="Assessment workflow">
+                <div class="workflow-step">
+                    <span class="step-index">01</span>
+                    <div class="step-body">
+                        <h3>Profile Retrieval</h3>
+                        <p>Securely looks up the customer record in the server-side portfolio store without exposing raw datasets.</p>
+                    </div>
+                </div>
+                <div class="workflow-step">
+                    <span class="step-index">02</span>
+                    <div class="step-body">
+                        <h3>Ensemble Risk Estimate</h3>
+                        <p>Scores the profile across three trained models combined via equal-weight soft voting probability averaging.</p>
+                    </div>
+                </div>
+                <div class="workflow-step">
+                    <span class="step-index">03</span>
+                    <div class="step-body">
+                        <h3>Policy Threshold Check</h3>
+                        <p>Compares the estimated risk probability to the configured threshold ({{ "%.2f"|format(model_summary.threshold) if model_summary else "0.50" }}) to assign Good or Bad status.</p>
+                    </div>
+                </div>
+            </div>
+
+            <div class="empty-footnote">
+                <div class="footnote-stat">
+                    <span class="footnote-label">Active Ensemble</span>
+                    <span class="footnote-value">{{ model_summary.model_type if model_summary else "Soft Voting Ensemble" }}</span>
+                </div>
+                <div class="footnote-stat">
+                    <span class="footnote-label">Configured Threshold</span>
+                    <span class="footnote-value tabular">{{ "%.2f"|format(model_summary.threshold) if model_summary else "0.50" }}</span>
+                </div>
+                <div class="footnote-stat">
+                    <span class="footnote-label">Base Models</span>
+                    <span class="footnote-value tabular">{{ model_summary.base_model_count if model_summary else 3 }}</span>
+                </div>
+                <div class="footnote-stat">
+                    <span class="footnote-label">Portfolio Records</span>
+                    <span class="footnote-value tabular">{{ "{:,}".format(model_summary.customer_records) if model_summary else "—" }}</span>
+                </div>
+            </div>
+        </section>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}
