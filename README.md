@@ -248,7 +248,9 @@ flowchart LR
 
 ## Model Evaluation Results
 
-Results below come directly from [`reports/soft_voting_comparison.csv`](reports/soft_voting_comparison.csv), evaluated on the **18,365-row held-out test set** at classification threshold **`0.50`**:
+Results below come directly from [`reports/soft_voting_comparison.csv`](reports/soft_voting_comparison.csv), evaluated on the **18,365-row 20% holdout set** at classification threshold **`0.50`**:
+
+> **Methodological Note:** The same 20% holdout set was reused across the 15-model comparisons and final ensemble selection. Consequently, the metrics reported below should be interpreted as **comparative holdout results** rather than an unbiased final generalization estimate. Using a separate validation split (or cross-validation) for model selection followed by an untouched final test set would provide a stricter independent performance estimate.
 
 | Model | Accuracy | Precision | Recall | F1-score | ROC-AUC | PR-AUC | Balanced Accuracy |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
