@@ -566,7 +566,7 @@ Visit `http://127.0.0.1:8000` (or `http://127.0.0.1:8000/health`).
 
 ### Current Security &amp; Usage Limitations
 - **No authentication or RBAC** is implemented; all routes are currently unauthenticated.
-- Intended strictly as a **demonstration / portfolio project**—**not** for real banking customer records or live lending decisions.
+- This repository presents an **industry-derived training implementation developed through ProITbridge using modified project datasets**. It is intended for technical demonstration and portfolio review, and is **not** an approved production banking system or a substitute for validated lending decisions.
 - Provides **model-estimated probabilities** to support human review; does **not** automatically approve or reject loans.
 - Probabilities are **not formally calibrated**, and no formal fairness, bias, or regulatory-compliance audit has been completed.
 - Technical diagnostics and global SHAP breakdowns are intentionally hidden from the UI until proper authentication and customer-specific explanations are built.
